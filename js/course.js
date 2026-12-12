@@ -4,6 +4,7 @@ import {
   courseFolderFromCode,
   escapeHtml,
   fetchContentText,
+  fetchCourseFiles,
   parseCsv,
 } from './csv.js';
 import {
@@ -26,18 +27,30 @@ let studentData = { enrolled: [], grades: {} };
 let currentCourseCode = '';
 let currentCourseFolder = '';
 let currentRows = [];
+let currentRepoFiles = [];
 const expandedSections = {
   assignments: true,
   exams: true,
-  resources: false,
+  resources: true,
 };
 
 function resolveLinkUrl(courseFolder, rawLink) {
-  const clean = String(rawLink || '').trim();
+  let clean = String(rawLink || '').trim();
   if (!clean) return '';
   if (/^https?:\/\//i.test(clean)) return clean;
+
+  clean = clean.replace(/^\/+/, '');
+  // If Structure.csv listed only a bare filename (no subfolder), match its actual path in the repo.
+  if (!clean.includes('/')) {
+    const matched = currentRepoFiles.find(
+      (f) => f === clean || f.endsWith(`/${clean}`)
+    );
+    if (matched) {
+      clean = matched;
+    }
+  }
+
   const encodedParts = clean
-    .replace(/^\/+/, '')
     .split('/')
     .map((part) => encodeURIComponent(part))
     .join('/');
@@ -51,40 +64,79 @@ function linkLabel(rawLink) {
   return parts[parts.length - 1] || clean;
 }
 
-function renderExternalLinks(courseFolder, rawLinks) {
-  const items = String(rawLinks || '')
-    .split(';')
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  if (items.length === 0) return '';
-
-  const anchors = items
+function renderLinkList(links) {
+  if (!links || links.length === 0) return '';
+  const anchors = links
     .map((item) => {
-      const href = resolveLinkUrl(courseFolder, item);
+      const href = resolveLinkUrl(currentCourseFolder, item);
       if (!href) return '';
       return `<a class="mono" href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(linkLabel(item))}</a>`;
     })
     .filter(Boolean);
-
   return anchors.length > 0 ? `<p>${anchors.join(' &middot; ')}</p>` : '';
+}
+
+function parseExternalLinks(rawLinks) {
+  return String(rawLinks || '')
+    .split(';')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function folderPdfs(folderPrefix) {
+  const prefix = `${folderPrefix.toLowerCase()}/`;
+  return currentRepoFiles.filter(
+    (f) => f.toLowerCase().startsWith(prefix) && /\.pdf$/i.test(f)
+  );
+}
+
+function matchFilesToItem(item, folderFiles, totalItemsInCategory) {
+  const explicit = parseExternalLinks(item.external_links);
+  if (explicit.length > 0) {
+    return explicit;
+  }
+  if (folderFiles.length === 0) {
+    return [];
+  }
+
+  const titleNorm = String(item.title || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+
+  // If there is only one item in the category (e.g. a single "Assignment" row), attach all PDFs in that folder.
+  if (totalItemsInCategory === 1) {
+    return folderFiles;
+  }
+
+  // Match PDFs whose filename shares a stem with the item title (e.g. Midterms -> midterm.pdf, Final1 -> Final1.pdf).
+  const stem = titleNorm.replace(/s$/, '');
+  return folderFiles.filter((file) => {
+    const base = linkLabel(file).toLowerCase().replace(/\.pdf$/i, '').replace(/[^a-z0-9]/g, '');
+    return base.includes(stem) || stem.includes(base);
+  });
 }
 
 function itemKeyFor(category, item) {
   return `${category}:${item.order || item.title}`;
 }
 
-function renderGradedBoxes(items, category, { showTakeExam = false } = {}) {
-  if (items.length === 0) {
+function renderGradedBoxes(items, category, folderPrefix, { showTakeExam = false } = {}) {
+  const allFolderPdfs = folderPdfs(folderPrefix);
+  const usedFiles = new Set();
+
+  if (items.length === 0 && allFolderPdfs.length === 0) {
     return '<p class="muted">None listed.</p>';
   }
 
-  return items
+  const boxesHtml = items
     .map((item) => {
       const key = itemKeyFor(category, item);
       const saved = studentData.grades?.[currentCourseCode]?.[key] || null;
       const maxDefault = Number(item.grade) > 0 ? Number(item.grade) : 100;
       const duration = item['duration((hr)'] || item['duration(hr)'] || '';
+
+      const links = matchFilesToItem(item, allFolderPdfs, items.length);
+      links.forEach((l) => usedFiles.add(l));
 
       const metaParts = [];
       if (duration) metaParts.push(`${escapeHtml(duration)} hr`);
@@ -100,12 +152,12 @@ function renderGradedBoxes(items, category, { showTakeExam = false } = {}) {
       return `
         <div class="item-box" data-item-key="${escapeHtml(key)}">
           <div class="box-header">
-            <strong>${escapeHtml(item.title)}</strong>
+            <strong>${escapeHtml(item.title || category)}</strong>
             ${tickHtml}
           </div>
           ${metaParts.length > 0 ? `<p class="muted">${metaParts.join(' &middot; ')}</p>` : ''}
           ${item.description ? `<p>${escapeHtml(item.description)}</p>` : ''}
-          ${renderExternalLinks(currentCourseFolder, item.external_links)}
+          ${renderLinkList(links)}
 
           <p>
             <button type="button" class="toggle-grade-btn" data-item-key="${escapeHtml(key)}">
@@ -133,6 +185,15 @@ function renderGradedBoxes(items, category, { showTakeExam = false } = {}) {
       `;
     })
     .join('');
+
+  // Any PDFs in Assignment/ or Exams/ not matched to a Structure.csv row still appear below.
+  const unmatched = allFolderPdfs.filter((f) => !usedFiles.has(f));
+  const extraHtml =
+    unmatched.length > 0
+      ? `<div class="item-box"><strong>Additional Files (${escapeHtml(folderPrefix)}/)</strong>${renderLinkList(unmatched)}</div>`
+      : '';
+
+  return boxesHtml + extraHtml;
 }
 
 function renderExpandableSection(id, title, bodyHtml) {
@@ -155,7 +216,7 @@ function renderCourseSections() {
   const sortByOrder = (arr) =>
     arr.slice().sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
 
-  const readings = sortByOrder(
+  const readingsRows = sortByOrder(
     currentRows.filter((r) => /^reading/i.test(r.category || ''))
   );
   const assignments = sortByOrder(
@@ -165,40 +226,55 @@ function renderCourseSections() {
     currentRows.filter((r) => /^exam/i.test(r.category || ''))
   );
   const resources = sortByOrder(
-    currentRows.filter((r) => /^resource/i.test(r.category || ''))
+    currentRows.filter(
+      (r) =>
+        /^resource/i.test(r.category || '') &&
+        (r.title || r.description || parseExternalLinks(r.external_links).length > 0)
+    )
+  );
+
+  // Reading section combines Structure.csv Reading rows + any PDFs in Readings/
+  const readingPdfs = folderPdfs('Readings');
+  const linkedInReadings = new Set();
+  const readingRowItems = readingsRows.map((r) => {
+    const links = parseExternalLinks(r.external_links);
+    links.forEach((l) => linkedInReadings.add(l));
+    return `
+      <li>
+        <strong>${escapeHtml(r.title || 'Reading')}</strong>
+        ${r.description ? ` — ${escapeHtml(r.description)}` : ''}
+        ${renderLinkList(links)}
+      </li>
+    `;
+  });
+
+  const extraReadingPdfs = readingPdfs.filter((f) => !linkedInReadings.has(f));
+  const readingFileItems = extraReadingPdfs.map(
+    (f) => `<li>${renderLinkList([f])}</li>`
   );
 
   const readingHtml =
-    readings.length === 0
+    readingRowItems.length === 0 && readingFileItems.length === 0
       ? '<p class="muted">No readings listed.</p>'
-      : `<ul>${readings
-          .map(
-            (r) => `
-              <li>
-                <strong>${escapeHtml(r.title)}</strong>
-                ${r.description ? ` — ${escapeHtml(r.description)}` : ''}
-                ${renderExternalLinks(currentCourseFolder, r.external_links)}
-              </li>
-            `
-          )
-          .join('')}</ul>`;
+      : `<ul>${readingRowItems.join('')}${readingFileItems.join('')}</ul>`;
 
-  const assignmentsHtml = renderGradedBoxes(assignments, 'Assignment');
-  const examsHtml = renderGradedBoxes(exams, 'Exam', { showTakeExam: true });
+  const assignmentsHtml = renderGradedBoxes(assignments, 'Assignment', 'Assignment');
+  const examsHtml = renderGradedBoxes(exams, 'Exam', 'Exams', { showTakeExam: true });
 
   const resourcesHtml =
     resources.length === 0
       ? '<p class="muted">No resources listed.</p>'
       : `<ul>${resources
-          .map(
-            (r) => `
+          .map((r) => {
+            const label = r.title || r.description || 'Resource';
+            const extraDesc = r.title && r.description ? ` — ${escapeHtml(r.description)}` : '';
+            return `
               <li>
-                <strong>${escapeHtml(r.title)}</strong>
-                ${r.description ? ` — ${escapeHtml(r.description)}` : ''}
-                ${renderExternalLinks(currentCourseFolder, r.external_links)}
+                <strong>${escapeHtml(label)}</strong>${extraDesc}
+                ${renderLinkList(parseExternalLinks(r.external_links))}
               </li>
-            `
-          )
+            `;
+          })
           .join('')}</ul>`;
 
   sectionsEl.innerHTML = `
@@ -311,20 +387,27 @@ async function loadCoursePage() {
     titleEl.textContent = currentCourseCode;
   }
 
-  try {
-    const structureText = await fetchContentText(`${currentCourseFolder}/Structure.csv`);
-    currentRows = parseCsv(structureText);
-    if (currentRows.length === 0) {
-      statusEl.textContent = 'No materials listed in Structure.csv yet.';
+  const [structureResult, repoFiles] = await Promise.all([
+    fetchContentText(`${currentCourseFolder}/Structure.csv`).catch((err) => err),
+    fetchCourseFiles(currentCourseFolder),
+  ]);
+
+  currentRepoFiles = repoFiles;
+
+  if (structureResult instanceof Error) {
+    if (currentRepoFiles.length === 0) {
+      statusEl.textContent =
+        structureResult.status === 404
+          ? `Course materials (${currentCourseFolder}/Structure.csv) have not been uploaded yet.`
+          : structureResult.message;
       return;
     }
-    renderCourseSections();
-  } catch (error) {
-    statusEl.textContent =
-      error.status === 404
-        ? `Course materials (${currentCourseFolder}/Structure.csv) have not been uploaded yet.`
-        : error.message;
+    currentRows = [];
+  } else {
+    currentRows = parseCsv(structureResult);
   }
+
+  renderCourseSections();
 }
 
 loadCoursePage();

@@ -1,4 +1,9 @@
-import { CONTENT_BASE_URL, CONTENT_FALLBACK_URL } from './config.js';
+import {
+  CONTENT_BASE_URL,
+  CONTENT_FALLBACK_URL,
+  GITHUB_CONTENT_BRANCH,
+  GITHUB_CONTENT_REPO,
+} from './config.js';
 
 /**
  * Escapes special HTML characters so dynamic text cannot inject HTML/scripts.
@@ -115,5 +120,52 @@ export async function fetchContentText(relativePath) {
   const err = new Error(`Could not load ${cleanPath}${lastStatus ? ` (${lastStatus})` : ''}`);
   err.status = lastStatus;
   throw err;
+}
+
+const TREE_CACHE_KEY = 'iam_courses_tree_cache';
+
+/**
+ * Fetches the list of files inside a course folder from GitHub (cached in sessionStorage).
+ * Returns paths relative to the course folder, e.g. "Readings/Notes.pdf".
+ */
+export async function fetchCourseFiles(courseFolder) {
+  let allPaths = null;
+
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(TREE_CACHE_KEY) || 'null');
+    if (cached && Array.isArray(cached.paths) && Date.now() - cached.ts < 5 * 60 * 1000) {
+      allPaths = cached.paths;
+    }
+  } catch {
+    // Ignore invalid cache
+  }
+
+  if (!allPaths) {
+    try {
+      const url = `https://api.github.com/repos/${GITHUB_CONTENT_REPO}/git/trees/${encodeURIComponent(GITHUB_CONTENT_BRANCH)}?recursive=1`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        allPaths = (data.tree || [])
+          .filter((item) => item.type === 'blob' && !item.path.endsWith('.keep'))
+          .map((item) => item.path);
+        sessionStorage.setItem(
+          TREE_CACHE_KEY,
+          JSON.stringify({ ts: Date.now(), paths: allPaths })
+        );
+      }
+    } catch {
+      return [];
+    }
+  }
+
+  if (!allPaths) {
+    return [];
+  }
+
+  const prefix = `${courseFolder}/`;
+  return allPaths
+    .filter((p) => p.startsWith(prefix))
+    .map((p) => p.slice(prefix.length));
 }
 
