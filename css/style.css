@@ -2,8 +2,8 @@
 
 body {
   margin: 1rem;
-  padding-bottom: 5rem;
-  max-width: 65ch;
+  padding-bottom: 6rem;
+  max-width: 72ch;
 }
 
 input {
@@ -16,6 +16,49 @@ input {
 
 label {
   display: block;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.75rem 0 1.25rem;
+}
+
+th,
+td {
+  border: 1px solid #000000;
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+}
+
+.item-box {
+  border: 1px solid #000000;
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.tick-mark {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.toggle-btn {
+  margin-right: 0.4rem;
+  font-family: monospace;
+  cursor: pointer;
+}
+
+.inline-grade-form {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #cccccc;
 }
 
 .fixed-clock {
@@ -43,4 +86,24 @@ label {
   font-size: 0.72rem;
   color: #444444;
   letter-spacing: 0.04em;
+}
+
+.fixed-clock-exam {
+  margin-top: 0.35rem;
+  padding-top: 0.3rem;
+  border-top: 1px solid #000000;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.exam-stop-btn {
+  margin-left: 0.35rem;
+  font-size: 0.72rem;
+}
+
+@media print {
+  .fixed-clock,
+  .no-print {
+    display: none !important;
+  }
 }

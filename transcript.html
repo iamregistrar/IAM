@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Academic Transcript — Institute of Analytical Machines</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <main>
+    <nav class="no-print" aria-label="Primary">
+      <a href="./dashboard.html">&larr; Back to Dashboard</a>
+      &middot;
+      <button id="print-pdf-btn" type="button">Save / Print PDF</button>
+    </nav>
+
+    <header>
+      <h1>Institute of Analytical Machines</h1>
+      <p>Official Academic Transcript</p>
+    </header>
+
+    <section aria-label="Student Details">
+      <p><strong>Student Name:</strong> <span id="tr-name"></span></p>
+      <p><strong>Email:</strong> <span id="tr-email"></span></p>
+      <p><strong>Program:</strong> <span id="tr-program"></span></p>
+      <p><strong>Credit Acquired:</strong> <span id="tr-credits"></span> &nbsp; <strong>Grade:</strong> <span id="tr-grade"></span></p>
+      <p><strong>Issued:</strong> <span id="tr-date"></span></p>
+    </section>
+
+    <section aria-label="Course Grades">
+      <h2>Enrolled Courses</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Course Code</th>
+            <th>Course Name</th>
+            <th>Credit</th>
+            <th>Grade</th>
+          </tr>
+        </thead>
+        <tbody id="tr-tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script type="module" src="./js/transcript.js"></script>
+</body>
+</html>
+

@@ -1,126 +1,75 @@
 import './clock.js';
 import { escapeHtml, fetchContentText, parseCsv } from './csv.js';
+import {
+  dropCourse,
+  enrollInCourse,
+  getActiveSession,
+  loadStudentData,
+  signOutAll,
+  summarizeEnrollments,
+} from './storage.js';
 
-const STORAGE_KEY = 'iam_demo_data';
-const SESSION_KEY = 'iam_demo_session';
-
-const studentInfoEl = document.getElementById('student-info');
+const nameEl = document.getElementById('student-name');
+const emailEl = document.getElementById('student-email');
+const programEl = document.getElementById('student-program');
+const standingEl = document.getElementById('student-standing');
 const signoutBtn = document.getElementById('signout-btn');
 const statusEl = document.getElementById('dashboard-status');
-const enrolledListEl = document.getElementById('enrolled-list');
-const availableListEl = document.getElementById('available-list');
 
-const marksForm = document.getElementById('marks-form');
-const marksCourseSelect = document.getElementById('marks-course');
-const marksExamInput = document.getElementById('marks-exam');
-const marksObtainedInput = document.getElementById('marks-obtained');
-const marksMaxInput = document.getElementById('marks-max');
-const marksNotesInput = document.getElementById('marks-notes');
-const marksListEl = document.getElementById('marks-list');
+const enrolledTbody = document.getElementById('enrolled-tbody');
+const toggleEnrollBtn = document.getElementById('toggle-enroll-btn');
+const enrollPanel = document.getElementById('enroll-panel');
+const manageCoursesList = document.getElementById('manage-courses-list');
 
+let activeSession = null;
 let allCourses = [];
-
-function getSession() {
-  try {
-    return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-  } catch {
-    return null;
-  }
-}
-
-function loadDemoData() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (saved && Array.isArray(saved.enrolled) && Array.isArray(saved.marks)) {
-      return saved;
-    }
-  } catch {
-    // Ignore corrupted local storage
-  }
-  return {
-    enrolled: ['CS 201'],
-    marks: [],
-  };
-}
-
-function saveDemoData(data) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-}
-
-function findCourse(code) {
-  return allCourses.find((c) => (c.course_code || c.code) === code);
-}
+let studentData = { enrolled: [], grades: {} };
 
 function renderDashboard() {
-  const data = loadDemoData();
-  const enrolledSet = new Set(data.enrolled);
+  const enrolledSet = new Set(studentData.enrolled);
+  const summary = summarizeEnrollments(studentData, allCourses);
 
-  // 1. Enrolled courses
-  if (data.enrolled.length === 0) {
-    enrolledListEl.innerHTML = '<li>No courses enrolled yet.</li>';
+  if (summary.rows.length === 0) {
+    enrolledTbody.innerHTML =
+      '<tr><td colspan="4">No enrolled courses yet. Use Enroll and Drop Courses below.</td></tr>';
   } else {
-    enrolledListEl.innerHTML = data.enrolled
-      .map((code) => {
-        const info = findCourse(code);
-        const title = info ? info.title : '';
-        const credits = info ? `${info.credits || info.credit} Credits` : '';
+    enrolledTbody.innerHTML = summary.rows
+      .map(({ code, title, credit, gradeInfo }) => {
+        const gradeText = gradeInfo
+          ? `${gradeInfo.gpa.toFixed(2)} (${gradeInfo.percentage.toFixed(1)}%)`
+          : '—';
+
         return `
-          <li>
-            <a href="./course.html?code=${encodeURIComponent(code)}">
-              <strong>${escapeHtml(code)}</strong>${title ? ` — ${escapeHtml(title)}` : ''}
-            </a>
-            ${credits ? ` (${escapeHtml(credits)})` : ''}
-            <button type="button" class="drop-btn" data-code="${escapeHtml(code)}">Drop</button>
-          </li>
+          <tr>
+            <td><a href="./course.html?code=${encodeURIComponent(code)}">${escapeHtml(code)}</a></td>
+            <td>${escapeHtml(title)}</td>
+            <td>${escapeHtml(credit.toFixed(1))}</td>
+            <td>${escapeHtml(gradeText)}</td>
+          </tr>
         `;
       })
       .join('');
   }
 
-  // 2. Course dropdown in Self-Evaluated Marks form
-  if (data.enrolled.length === 0) {
-    marksCourseSelect.innerHTML = '<option value="">Enroll in a course first</option>';
-  } else {
-    marksCourseSelect.innerHTML = data.enrolled
-      .map((code) => `<option value="${escapeHtml(code)}">${escapeHtml(code)}</option>`)
-      .join('');
-  }
+  const overallGrade =
+    summary.overallGpa !== null ? summary.overallGpa.toFixed(2) : '—';
+  standingEl.textContent = `Credit Acquired: ${summary.creditsAcquired.toFixed(1)}   Grade: ${overallGrade}`;
 
-  // 3. Recorded marks
-  if (data.marks.length === 0) {
-    marksListEl.innerHTML = '<li>No self-evaluated marks recorded yet.</li>';
-  } else {
-    marksListEl.innerHTML = data.marks
-      .map(
-        (m, idx) => `
-          <li>
-            <strong>${escapeHtml(m.course)}</strong> &middot; ${escapeHtml(m.exam)}:
-            ${escapeHtml(m.obtained)} / ${escapeHtml(m.max)}
-            ${m.notes ? ` — ${escapeHtml(m.notes)}` : ''}
-            <button type="button" class="delete-mark-btn" data-index="${idx}">Delete</button>
-          </li>
-        `
-      )
-      .join('');
-  }
-
-  // 4. Available courses
   if (allCourses.length === 0) {
-    availableListEl.innerHTML = '<li>No courses loaded from courses.csv.</li>';
+    manageCoursesList.innerHTML = '<li>No courses found in courses.csv.</li>';
   } else {
-    availableListEl.innerHTML = allCourses
+    manageCoursesList.innerHTML = allCourses
       .map((c) => {
         const code = c.course_code || c.code || '';
+        const credits = c.credits || c.credit || '';
         const isEnrolled = enrolledSet.has(code);
         return `
           <li>
-            <a href="./course.html?code=${encodeURIComponent(code)}">
-              <strong>${escapeHtml(code)}</strong> — ${escapeHtml(c.title)}
-            </a>
-            (${escapeHtml(c.department)} &middot; ${escapeHtml(c.credits || c.credit)} Credits)
+            <strong>${escapeHtml(code)}</strong> — ${escapeHtml(c.title)}
+            (${escapeHtml(c.department)} &middot; ${escapeHtml(credits)} Credits)
             ${
               isEnrolled
-                ? ' [Enrolled]'
+                ? `<button type="button" class="drop-btn" data-code="${escapeHtml(code)}">Drop</button>`
                 : `<button type="button" class="enroll-btn" data-code="${escapeHtml(code)}">Enroll</button>`
             }
           </li>
@@ -130,78 +79,59 @@ function renderDashboard() {
   }
 }
 
-enrolledListEl.addEventListener('click', (event) => {
-  const btn = event.target.closest('.drop-btn');
-  if (!btn) return;
-  const code = btn.dataset.code;
-  const data = loadDemoData();
-  data.enrolled = data.enrolled.filter((c) => c !== code);
-  saveDemoData(data);
-  renderDashboard();
+toggleEnrollBtn.addEventListener('click', () => {
+  const isHidden = enrollPanel.hidden;
+  enrollPanel.hidden = !isHidden;
+  toggleEnrollBtn.textContent = isHidden
+    ? '[-] Enroll and Drop Courses'
+    : '[+] Enroll and Drop Courses';
 });
 
-availableListEl.addEventListener('click', (event) => {
-  const btn = event.target.closest('.enroll-btn');
-  if (!btn) return;
-  const code = btn.dataset.code;
-  const data = loadDemoData();
-  if (!data.enrolled.includes(code)) {
-    data.enrolled.push(code);
-    saveDemoData(data);
+manageCoursesList.addEventListener('click', async (event) => {
+  const enrollBtn = event.target.closest('.enroll-btn');
+  const dropBtn = event.target.closest('.drop-btn');
+  if (!enrollBtn && !dropBtn) return;
+
+  statusEl.textContent = '';
+  try {
+    if (enrollBtn) {
+      await enrollInCourse(activeSession, enrollBtn.dataset.code);
+    } else if (dropBtn) {
+      await dropCourse(activeSession, dropBtn.dataset.code);
+    }
+    studentData = await loadStudentData(activeSession);
+    renderDashboard();
+  } catch (error) {
+    statusEl.textContent = error.message;
   }
-  renderDashboard();
 });
 
-marksForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const course = marksCourseSelect.value;
-  if (!course) {
-    statusEl.textContent = 'Enroll in a course before saving marks.';
-    return;
-  }
-
-  const data = loadDemoData();
-  data.marks.unshift({
-    course,
-    exam: marksExamInput.value.trim(),
-    obtained: Number(marksObtainedInput.value),
-    max: Number(marksMaxInput.value),
-    notes: marksNotesInput.value.trim(),
-  });
-  saveDemoData(data);
-  marksForm.reset();
-  marksMaxInput.value = '100';
-  statusEl.textContent = 'Self-evaluated marks saved (demo mode).';
-  renderDashboard();
-});
-
-marksListEl.addEventListener('click', (event) => {
-  const btn = event.target.closest('.delete-mark-btn');
-  if (!btn) return;
-  const idx = Number(btn.dataset.index);
-  const data = loadDemoData();
-  data.marks.splice(idx, 1);
-  saveDemoData(data);
-  renderDashboard();
-});
-
-signoutBtn.addEventListener('click', () => {
-  localStorage.removeItem(SESSION_KEY);
+signoutBtn.addEventListener('click', async () => {
+  await signOutAll();
   window.location.href = './index.html';
 });
 
 async function init() {
-  const session = getSession();
-  if (!session) {
+  activeSession = await getActiveSession();
+  if (!activeSession) {
     window.location.href = './index.html';
     return;
   }
 
-  studentInfoEl.textContent = `Demo Student: ${session.studentId} (${session.email})`;
+  nameEl.textContent =
+    activeSession.mode === 'demo'
+      ? `${activeSession.name} (Demo Mode — Read Only)`
+      : `${activeSession.name} (${activeSession.studentId})`;
+  emailEl.textContent = activeSession.email;
+  programEl.textContent = activeSession.program;
 
   try {
-    const csvText = await fetchContentText('courses.csv');
+    const [csvText, loadedData] = await Promise.all([
+      fetchContentText('courses.csv'),
+      loadStudentData(activeSession),
+    ]);
     allCourses = parseCsv(csvText);
+    studentData = loadedData;
   } catch (error) {
     statusEl.textContent = error.message;
   }
@@ -210,4 +140,3 @@ async function init() {
 }
 
 init();
-

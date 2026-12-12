@@ -16,8 +16,8 @@
       <h2 id="login-heading">Student Login</h2>
       <form id="login-form" novalidate>
         <div class="field">
-          <label for="login-email">Email</label>
-          <input id="login-email" type="email" autocomplete="username">
+          <label for="login-id">Student ID</label>
+          <input id="login-id" type="text" autocomplete="username">
         </div>
 
         <div class="field">
@@ -25,7 +25,10 @@
           <input id="login-password" type="password" autocomplete="current-password">
         </div>
 
-        <button type="submit">Sign In</button>
+        <p>
+          <button id="login-submit" type="submit">Sign In</button>
+          <a href="./register.html"><button type="button">Register</button></a>
+        </p>
       </form>
       <p id="login-status" role="status" aria-live="polite"></p>
     </section>

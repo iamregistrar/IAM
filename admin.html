@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Institute of Analytical Machines</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <main>
+    <nav aria-label="Primary">
+      <a href="./index.html">Home</a>
+      &middot;
+      <a href="./dashboard.html">Student View</a>
+      &middot;
+      <a href="./catalogue.html">Course Catalogue</a>
+      &middot;
+      <button id="signout-btn" type="button">Sign Out</button>
+    </nav>
+
+    <header>
+      <h1>Admin Panel</h1>
+      <p id="admin-info" class="muted"></p>
+    </header>
+
+    <p id="admin-status" role="status" aria-live="polite"></p>
+
+    <div id="admin-content" hidden>
+      <section aria-labelledby="apps-heading">
+        <h2 id="apps-heading">Student Applications</h2>
+        <ul id="applications-list"></ul>
+      </section>
+
+      <section aria-labelledby="students-heading">
+        <h2 id="students-heading">Approved Students</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Program</th>
+            </tr>
+          </thead>
+          <tbody id="students-tbody"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="./js/admin.js"></script>
+</body>
+</html>
+
