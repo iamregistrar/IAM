@@ -57,17 +57,11 @@ registerForm.addEventListener('submit', async (event) => {
       throw new Error('Could not create applicant account.');
     }
 
-    const { error: appError } = await client.from('applications').insert({
-      user_id: data.user.id,
-      full_name: fullName,
-      email,
-      program_code: programCode,
-      program: programName,
-    });
-    if (appError) throw appError;
-
-    // Sign out immediately because the student must wait for admin approval.
-    await client.auth.signOut();
+    // Application row is created automatically by the handle_new_user() trigger.
+    // Sign out immediately if a session was issued because admin approval is required.
+    if (data.session) {
+      await client.auth.signOut();
+    }
 
     registerForm.reset();
     checkEmailInput.value = email;

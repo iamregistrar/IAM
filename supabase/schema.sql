@@ -110,6 +110,19 @@ begin
   )
   on conflict (id) do nothing;
 
+  if v_role = 'student' and v_student_id is null and v_program_code in ('01', '10') then
+    insert into public.applications (user_id, full_name, email, program_code, program, status)
+    values (
+      new.id,
+      coalesce(new.raw_user_meta_data ->> 'full_name', ''),
+      coalesce(new.email, ''),
+      v_program_code,
+      v_program,
+      'pending'
+    )
+    on conflict (user_id) do nothing;
+  end if;
+
   return new;
 end;
 $$;
