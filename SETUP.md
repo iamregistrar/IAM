@@ -14,7 +14,7 @@
        role = 'admin',
        approved = true,
        full_name = 'IAM Administrator'
-   where email = 'your-admin-email@example.com';
+   where email = 'registrar-office-iam@gmail.com';
    ```
    You can then sign in on `index.html` with `Student ID: admin` and your password to open `admin.html` and approve student applications.
 
