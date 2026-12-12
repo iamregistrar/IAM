@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Institute of Analytical Machines</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Institute of Analytical Machines</h1>
+    </header>
+
+    <section aria-labelledby="login-heading">
+      <h2 id="login-heading">Student Login</h2>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" autocomplete="username">
+        </div>
+
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password">
+        </div>
+
+        <button type="submit">Sign In</button>
+      </form>
+      <p id="login-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <p><a href="./catalogue.html">Course Catalogue</a></p>
+  </main>
+
+  <script type="module" src="./js/index.js"></script>
+</body>
+</html>

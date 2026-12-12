@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard — Institute of Analytical Machines</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Student Dashboard</h1>
+      <p id="student-info" class="muted"></p>
+    </header>
+
+    <nav aria-label="Primary">
+      <a href="./index.html">Home</a>
+      <a href="./catalogue.html">Course Catalogue</a>
+      <button id="signout-btn" type="button">Sign Out</button>
+    </nav>
+
+    <p id="dashboard-status" role="status" aria-live="polite"></p>
+
+    <section aria-labelledby="enrolled-heading">
+      <h2 id="enrolled-heading">Enrolled Courses</h2>
+      <ul id="enrolled-list"></ul>
+    </section>
+
+    <section aria-labelledby="marks-heading">
+      <h2 id="marks-heading">Self-Evaluated Exam Marks</h2>
+      <form id="marks-form">
+        <div class="field">
+          <label for="marks-course">Course</label>
+          <select id="marks-course" required></select>
+        </div>
+
+        <div class="field">
+          <label for="marks-exam">Exam / Quiz Name</label>
+          <input id="marks-exam" type="text" required>
+        </div>
+
+        <div class="field">
+          <label for="marks-obtained">Obtained Marks</label>
+          <input id="marks-obtained" type="number" step="0.5" min="0" required>
+        </div>
+
+        <div class="field">
+          <label for="marks-max">Total Marks</label>
+          <input id="marks-max" type="number" step="0.5" min="1" value="100" required>
+        </div>
+
+        <div class="field">
+          <label for="marks-notes">Notes</label>
+          <input id="marks-notes" type="text">
+        </div>
+
+        <button type="submit">Save Marks</button>
+      </form>
+
+      <ul id="marks-list"></ul>
+    </section>
+
+    <section aria-labelledby="available-heading">
+      <h2 id="available-heading">Enroll in a Course</h2>
+      <ul id="available-list"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="./js/dashboard.js"></script>
+</body>
+</html>
+
