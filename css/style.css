@@ -573,6 +573,23 @@ th {
   gap: 0.5rem;
 }
 
+.cat-dept-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.cat-jump-link {
+  text-decoration: none;
+  color: var(--navy);
+}
+
+.cat-jump-link:hover {
+  border-color: var(--crimson);
+  color: var(--crimson);
+}
+
 @media print {
   body {
     background: #ffffff !important;
