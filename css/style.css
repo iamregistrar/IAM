@@ -34,21 +34,29 @@ body {
   line-height: 1.55;
 }
 
-/* Subtle Transmutation Circle watermark across all pages */
+/* Lore-accurate FMA Transmutation Circle watermark across all pages */
 body::before {
   content: '';
   position: fixed;
-  right: -85px;
+  right: -75px;
   top: 50%;
-  width: 500px;
-  height: 500px;
+  width: 520px;
+  height: 520px;
   transform: translateY(-50%);
   background-repeat: no-repeat;
   background-size: contain;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none'%3E%3Ccircle cx='120' cy='120' r='112' stroke='%237a5b22' stroke-width='2.4'/%3E%3Ccircle cx='120' cy='120' r='100' stroke='%237a5b22' stroke-width='1.1' stroke-dasharray='5 4'/%3E%3Ccircle cx='120' cy='120' r='70' stroke='%237a5b22' stroke-width='1.8'/%3E%3Cpolygon points='120,14 212,174 28,174' stroke='%237a5b22' stroke-width='2'/%3E%3Cpolygon points='120,226 28,66 212,66' stroke='%237a5b22' stroke-width='1.5'/%3E%3Crect x='70.5' y='70.5' width='99' height='99' stroke='%237a5b22' stroke-width='1.2' transform='rotate(45 120 120)'/%3E%3Ccircle cx='120' cy='120' r='26' stroke='%2391161e' stroke-width='1.8'/%3E%3Cpolygon points='120,104 132,120 120,136 108,120' stroke='%2391161e' stroke-width='1.8'/%3E%3C/svg%3E");
-  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360' fill='none'%3E%3C!-- Outer Circulation Rings --%3E%3Ccircle cx='180' cy='180' r='170' stroke='%236b4f1d' stroke-width='2.6'/%3E%3Ccircle cx='180' cy='180' r='158' stroke='%236b4f1d' stroke-width='1.4'/%3E%3Ccircle cx='180' cy='180' r='142' stroke='%236b4f1d' stroke-width='1.5'/%3E%3C!-- Alchemical Script Band Ticks (12 divisions + rune strokes) --%3E%3Ccircle cx='180' cy='180' r='150' stroke='%236b4f1d' stroke-width='5' stroke-dasharray='2 9 6 7 3 8' opacity='0.7'/%3E%3Cg stroke='%236b4f1d' stroke-width='1.2'%3E%3Cline x1='180' y1='22' x2='180' y2='38'/%3E%3Cline x1='180' y1='322' x2='180' y2='338'/%3E%3Cline x1='22' y1='180' x2='38' y2='180'/%3E%3Cline x1='322' y1='180' x2='338' y2='180'/%3E%3Cline x1='68' y1='68' x2='80' y2='80'/%3E%3Cline x1='280' y1='280' x2='292' y2='292'/%3E%3Cline x1='292' y1='68' x2='280' y2='80'/%3E%3Cline x1='80' y1='280' x2='68' y2='292'/%3E%3C/g%3E%3C!-- Hexagram (Fire & Water Synthesis) --%3E%3Cpolygon points='180,38 303,251 57,251' stroke='%236b4f1d' stroke-width='2.1'/%3E%3Cpolygon points='180,322 57,109 303,109' stroke='%236b4f1d' stroke-width='1.8'/%3E%3C!-- 4-Element Containment Square --%3E%3Crect x='79.6' y='79.6' width='200.8' height='200.8' stroke='%236b4f1d' stroke-width='1.4'/%3E%3C!-- Inner Hexagon & Auxiliary Lines --%3E%3Cpolygon points='180,98 251,139 251,221 180,262 109,221 109,139' stroke='%236b4f1d' stroke-width='1.1' opacity='0.8'/%3E%3Cline x1='180' y1='38' x2='180' y2='322' stroke='%236b4f1d' stroke-width='0.9' opacity='0.6'/%3E%3Cline x1='38' y1='180' x2='322' y2='180' stroke='%236b4f1d' stroke-width='0.9' opacity='0.6'/%3E%3C!-- 4 Classical Element Glyphs (Fire Top, Water Bottom, Air Right, Earth Left) --%3E%3Ccircle cx='180' cy='62' r='13' stroke='%236b4f1d' stroke-width='1.3'/%3E%3Cpolygon points='180,53 188,68 172,68' stroke='%2391161e' stroke-width='1.5'/%3E%3Ccircle cx='180' cy='298' r='13' stroke='%236b4f1d' stroke-width='1.3'/%3E%3Cpolygon points='180,307 172,292 188,292' stroke='%236b4f1d' stroke-width='1.5'/%3E%3Ccircle cx='298' cy='180' r='13' stroke='%236b4f1d' stroke-width='1.3'/%3E%3Cpolygon points='298,171 306,186 290,186' stroke='%236b4f1d' stroke-width='1.5'/%3E%3Cline x1='292' y1='178' x2='304' y2='178' stroke='%236b4f1d' stroke-width='1.3'/%3E%3Ccircle cx='62' cy='180' r='13' stroke='%236b4f1d' stroke-width='1.3'/%3E%3Cpolygon points='62,189 54,174 70,174' stroke='%236b4f1d' stroke-width='1.5'/%3E%3Cline x1='56' y1='182' x2='68' y2='182' stroke='%236b4f1d' stroke-width='1.3'/%3E%3C!-- Philosopher's Stone Core & Central Flamel --%3E%3Ccircle cx='180' cy='180' r='44' stroke='%2391161e' stroke-width='2'/%3E%3Ccircle cx='180' cy='180' r='35' stroke='%2391161e' stroke-width='1.1' stroke-dasharray='3 3'/%3E%3Cpath d='M180 154V206M167 169H193' stroke='%2391161e' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M162 167C166 162 173 163 180 168C187 163 194 162 198 167' stroke='%2391161e' stroke-width='1.7' stroke-linecap='round'/%3E%3Cpath d='M175 202C171 197 173 191 180 189C187 187 189 181 180 179C174 177 175 172 180 170' stroke='%236b4f1d' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  opacity: 0.085;
   pointer-events: none;
   z-index: 0;
+}
+
+body.home-page::before {
+  right: 50%;
+  transform: translate(50%, -50%);
+  width: 580px;
+  height: 580px;
+  opacity: 0.125;
 }
 
 main {
@@ -78,11 +86,11 @@ h1 {
 h1::before {
   content: '';
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   background-repeat: no-repeat;
   background-size: contain;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Cpath d='M32 10V54M19 25H45' stroke='%2391161e' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M12 18C18 14 26 17 32 22C38 17 46 14 52 18' stroke='%23a1792b' stroke-width='2.8' stroke-linecap='round'/%3E%3Cpath d='M24 34C24 41 40 41 40 48C40 53 26 54 24 50' stroke='%23182236' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M26 11L32 5L38 11' stroke='%23a1792b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Cpath d='M25 12L27 6L32 9L37 6L39 12Z' stroke='%23a1792b' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M32 13V56M19 25H45' stroke='%2391161e' stroke-width='3.8' stroke-linecap='round'/%3E%3Cpath d='M20 22C13 16 7 18 5 24C10 23 15 24 20 26M44 22C51 16 57 18 59 24C54 23 49 24 44 26' stroke='%23a1792b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M27 54C22 49 24 43 32 41C40 39 41 34 32 32C25 30 26 26 32 24' stroke='%23182236' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 h2 {

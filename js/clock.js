@@ -63,10 +63,11 @@ function createWatchSvg() {
     <circle cx="${cx}" cy="${cy}" r="34.5" fill="none" stroke="#c8b998" stroke-width="0.6"/>
 
     <!-- Subtle State Alchemist Flamel mark on lower dial -->
-    <g opacity="0.18" transform="translate(48, 86) scale(0.38)">
-      <path d="M32 10V54M19 25H45" stroke="#91161e" stroke-width="5" stroke-linecap="round"/>
-      <path d="M12 18C18 14 26 17 32 22C38 17 46 14 52 18" stroke="#8b651f" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-      <path d="M24 34C24 41 40 41 40 48C40 53 26 54 24 50" stroke="#182236" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <g opacity="0.22" transform="translate(48, 86) scale(0.38)">
+      <path d="M25 12L27 6L32 9L37 6L39 12Z" stroke="#8b651f" stroke-width="3" stroke-linejoin="round" fill="none"/>
+      <path d="M32 13V56M19 25H45" stroke="#91161e" stroke-width="5" stroke-linecap="round"/>
+      <path d="M20 22C13 16 7 18 5 24C10 23 15 24 20 26M44 22C51 16 57 18 59 24C54 23 49 24 44 26" stroke="#8b651f" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+      <path d="M27 54C22 49 24 43 32 41C40 39 41 34 32 32C25 30 26 26 32 24" stroke="#182236" stroke-width="3.2" stroke-linecap="round" fill="none"/>
     </g>
 
     ${ticks}
