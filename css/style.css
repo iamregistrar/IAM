@@ -1,15 +1,17 @@
-/* Fullmetal Alchemist Anime Color Grading & Typography (Simplified Minimal Layout) */
+/* Fullmetal Alchemist Anime Theme (Simplified Layout) */
 
 :root {
-  --bg: #efe8d6;            /* Archival Amestrian parchment */
-  --surface: #f8f4e8;       /* Clean ledger paper */
-  --surface-alt: #e4dac1;   /* Aged header / table tint */
-  --ink: #1c1714;           /* Deep sepia-charcoal ink */
-  --muted: #5b4e40;         /* Faded dossier ink */
-  --crimson: #8e1b22;       /* Edward's coat / Philosopher's crimson */
-  --crimson-dark: #681217;
-  --navy: #1b2538;          /* State Military Prussian blue */
-  --brass: #9b742a;         /* State Pocket-Watch brass */
+  --bg: #ede5d0;            /* Aged Amestrian parchment */
+  --surface: #f8f3e6;       /* Alchemical ledger sheet */
+  --surface-alt: #e3d7bc;   /* Weathered dossier tint */
+  --ink: #1b1613;           /* Deep sepia-charcoal ink */
+  --muted: #5a4d3f;         /* Faded ink */
+  --crimson: #91161e;       /* Edward's coat & Philosopher's Stone ruby */
+  --crimson-bright: #b21f29;
+  --crimson-dark: #630c12;
+  --navy: #182236;          /* State Military Prussian navy */
+  --brass: #a1792b;         /* Pocket-watch brass */
+  --steel: #68707c;         /* Automail silver-steel */
   --border: #bfae8c;
   --border-strong: #231d18;
   --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
@@ -18,15 +20,40 @@
 }
 
 body {
+  position: relative;
   margin: 1.5rem auto;
   padding: 0 1.25rem 6rem;
   max-width: 78ch;
+  min-height: 100vh;
   background-color: var(--bg);
-  background-image: radial-gradient(ellipse at top, rgba(255, 252, 242, 0.55), rgba(145, 118, 78, 0.14));
+  background-image:
+    radial-gradient(ellipse at top, rgba(255, 252, 240, 0.6), rgba(135, 108, 68, 0.16));
   background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
   line-height: 1.55;
+}
+
+/* Subtle Transmutation Circle watermark across all pages */
+body::before {
+  content: '';
+  position: fixed;
+  right: -85px;
+  top: 50%;
+  width: 500px;
+  height: 500px;
+  transform: translateY(-50%);
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none'%3E%3Ccircle cx='120' cy='120' r='112' stroke='%237a5b22' stroke-width='2.4'/%3E%3Ccircle cx='120' cy='120' r='100' stroke='%237a5b22' stroke-width='1.1' stroke-dasharray='5 4'/%3E%3Ccircle cx='120' cy='120' r='70' stroke='%237a5b22' stroke-width='1.8'/%3E%3Cpolygon points='120,14 212,174 28,174' stroke='%237a5b22' stroke-width='2'/%3E%3Cpolygon points='120,226 28,66 212,66' stroke='%237a5b22' stroke-width='1.5'/%3E%3Crect x='70.5' y='70.5' width='99' height='99' stroke='%237a5b22' stroke-width='1.2' transform='rotate(45 120 120)'/%3E%3Ccircle cx='120' cy='120' r='26' stroke='%2391161e' stroke-width='1.8'/%3E%3Cpolygon points='120,104 132,120 120,136 108,120' stroke='%2391161e' stroke-width='1.8'/%3E%3C/svg%3E");
+  opacity: 0.09;
+  pointer-events: none;
+  z-index: 0;
+}
+
+main {
+  position: relative;
+  z-index: 1;
 }
 
 h1,
@@ -34,18 +61,34 @@ h2,
 h3 {
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.025em;
   color: var(--navy);
   line-height: 1.25;
 }
 
+/* Edward Elric's Flamel Cross emblem beside page titles */
 h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   border-bottom: 2px solid var(--brass);
-  padding-bottom: 0.35rem;
+  padding-bottom: 0.38rem;
+}
+
+h1::before {
+  content: '';
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Cpath d='M32 10V54M19 25H45' stroke='%2391161e' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M12 18C18 14 26 17 32 22C38 17 46 14 52 18' stroke='%23a1792b' stroke-width='2.8' stroke-linecap='round'/%3E%3Cpath d='M24 34C24 41 40 41 40 48C40 53 26 54 24 50' stroke='%23182236' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M26 11L32 5L38 11' stroke='%23a1792b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 h2 {
+  border-left: 3px solid var(--crimson);
   border-bottom: 1px solid var(--border);
+  padding-left: 0.55rem;
   padding-bottom: 0.25rem;
 }
 
@@ -68,7 +111,7 @@ textarea {
   font-size: 0.94rem;
   color: var(--ink);
   background: #fdfbf5;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--steel);
   border-radius: 2px;
 }
 
@@ -87,14 +130,16 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+/* Automail steel & parchment buttons */
 button {
-  padding: 0.36rem 0.72rem;
+  padding: 0.36rem 0.74rem;
   font-family: var(--font-body);
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
+  background: linear-gradient(180deg, #faf6eb 0%, #ebe1ca 100%);
+  border: 1px solid var(--steel);
+  box-shadow: 0 1px 0 rgba(24, 34, 54, 0.2);
   border-radius: 2px;
   cursor: pointer;
 }
@@ -104,14 +149,16 @@ button:hover:not(:disabled) {
   border-color: var(--crimson);
 }
 
+/* Philosopher's Stone ruby submit buttons */
 button[type='submit'] {
-  background: var(--crimson);
+  background: linear-gradient(135deg, var(--crimson-bright) 0%, var(--crimson) 55%, var(--crimson-dark) 100%);
   border-color: var(--crimson-dark);
   color: #fdfbf5;
+  box-shadow: inset 0 1px 0 rgba(255, 210, 210, 0.28), 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 button[type='submit']:hover:not(:disabled) {
-  background: var(--crimson-dark);
+  background: linear-gradient(135deg, var(--crimson) 0%, var(--crimson-dark) 100%);
 }
 
 button:disabled {
@@ -139,6 +186,7 @@ table {
   width: 100%;
   margin: 0.75rem 0 1.25rem;
   background: var(--surface);
+  box-shadow: 2px 2px 0 rgba(24, 34, 54, 0.12);
 }
 
 th,
@@ -149,18 +197,19 @@ td {
 }
 
 th {
-  background: var(--surface-alt);
-  color: var(--navy);
+  background: var(--navy);
+  color: #f6efe0;
   font-family: var(--font-display);
-  font-size: 0.82rem;
-  letter-spacing: 0.03em;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
   border-bottom: 2px solid var(--brass);
 }
 
 .item-box {
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  border-left: 3px solid var(--brass);
+  border-left: 3px solid var(--crimson);
+  box-shadow: 2px 2px 0 rgba(161, 121, 43, 0.22);
   padding: 0.72rem 0.92rem;
   margin-bottom: 0.8rem;
 }
@@ -191,38 +240,45 @@ th {
   border-top: 1px solid var(--border);
 }
 
+/* Edward Elric's Silver & Brass Analog Pocket Watch */
 .fixed-clock {
   position: fixed;
   right: 1rem;
   bottom: 1rem;
-  padding: 0.55rem 0.9rem;
-  background: var(--surface);
-  color: var(--ink);
-  border: 2px solid var(--brass);
-  box-shadow: 3px 3px 0 var(--navy);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   font-family: var(--font-mono);
-  text-align: right;
-  line-height: 1.25;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.pocket-watch-svg {
+  width: 112px;
+  height: 127px;
+  display: block;
+  filter: drop-shadow(2px 4px 5px rgba(24, 34, 54, 0.35));
 }
 
 .top-user-badge {
   position: fixed;
   top: 0.75rem;
   right: 1rem;
-  padding: 0.25rem 0.6rem;
-  background: var(--surface);
-  border: 1px solid var(--brass);
-  box-shadow: 2px 2px 0 var(--navy);
+  padding: 0.26rem 0.62rem;
+  background: var(--navy);
+  border: 1.5px solid var(--brass);
+  box-shadow: 2px 2px 0 var(--crimson);
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  color: var(--navy);
+  color: #f6efe0;
   text-decoration: none;
   z-index: 50;
 }
 
 .top-user-badge:hover {
-  background: var(--surface-alt);
-  color: var(--crimson);
+  background: var(--crimson);
+  color: #fdfbf5;
   text-decoration: underline;
 }
 
@@ -232,26 +288,24 @@ th {
   }
 }
 
-.fixed-clock-time {
-  font-size: 1.45rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--navy);
-  font-variant-numeric: tabular-nums;
-}
-
 .fixed-clock-date {
-  margin-top: 0.2rem;
-  font-size: 0.72rem;
-  color: var(--muted);
+  margin-top: 0.25rem;
+  padding: 0.16rem 0.48rem;
+  background: var(--surface);
+  border: 1px solid var(--brass);
+  box-shadow: 2px 2px 0 rgba(24, 34, 54, 0.2);
+  font-size: 0.68rem;
+  color: var(--navy);
   letter-spacing: 0.04em;
 }
 
 .fixed-clock-exam {
-  margin-top: 0.35rem;
-  padding-top: 0.3rem;
-  border-top: 1px solid var(--brass);
-  font-size: 0.78rem;
+  margin-top: 0.3rem;
+  padding: 0.24rem 0.5rem;
+  background: var(--surface);
+  border: 1.5px solid var(--crimson);
+  box-shadow: 2px 2px 0 var(--navy);
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--crimson);
 }
@@ -285,7 +339,9 @@ th {
 .blog-post-title {
   margin: 0;
   font-size: 1.12rem;
+  border-left: none;
   border-bottom: none;
+  padding-left: 0;
   padding-bottom: 0;
 }
 
@@ -394,6 +450,7 @@ th {
 .summary-card {
   border: 1px solid var(--border-strong);
   border-top: 2px solid var(--brass);
+  box-shadow: 2px 2px 0 rgba(24, 34, 54, 0.14);
   padding: 0.65rem 0.85rem;
   background: var(--surface);
 }
@@ -467,7 +524,7 @@ th {
 
 .status-tag {
   display: inline-block;
-  border: 1px solid var(--border);
+  border: 1px solid var(--steel);
   background: var(--surface-alt);
   padding: 0.1rem 0.42rem;
   font-family: var(--font-mono);
@@ -477,6 +534,7 @@ th {
 
 .status-tag.is-enrolled {
   border-color: var(--crimson);
+  background: rgba(145, 22, 30, 0.09);
   color: var(--crimson);
   font-weight: 700;
 }
@@ -514,11 +572,20 @@ th {
     max-width: 100%;
   }
 
+  body::before,
+  h1::before,
+  .fixed-clock,
+  .top-user-badge,
+  .no-print {
+    display: none !important;
+  }
+
   h1,
   h2,
   h3,
   th {
     color: #000000 !important;
+    border-color: #000000 !important;
   }
 
   table,
@@ -526,11 +593,6 @@ th {
   td {
     background: #ffffff !important;
     border-color: #000000 !important;
-  }
-
-  .fixed-clock,
-  .top-user-badge,
-  .no-print {
-    display: none !important;
+    box-shadow: none !important;
   }
 }

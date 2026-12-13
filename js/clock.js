@@ -2,6 +2,7 @@ import './user-badge.js';
 import { getActiveExamTimer, stopExamTimer } from './storage.js';
 
 const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function pad2(n) {
   return String(n).padStart(2, '0');
@@ -15,34 +16,96 @@ function formatDurationMs(ms) {
   return `${h}:${m}:${s}`;
 }
 
-function formatParts(date) {
-  const yyyy = date.getFullYear();
-  const mm = pad2(date.getMonth() + 1);
-  const dd = pad2(date.getDate());
-  const hh = pad2(date.getHours());
-  const min = pad2(date.getMinutes());
-  const ss = pad2(date.getSeconds());
-  const day = DAYS[date.getDay()];
+function createWatchSvg() {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 120 136');
+  svg.setAttribute('class', 'pocket-watch-svg');
+  svg.setAttribute('aria-hidden', 'true');
 
-  const offsetMin = -date.getTimezoneOffset();
-  const sign = offsetMin >= 0 ? '+' : '-';
-  const absMin = Math.abs(offsetMin);
-  const tzH = pad2(Math.floor(absMin / 60));
-  const tzM = pad2(absMin % 60);
+  const cx = 60;
+  const cy = 78;
+
+  // Hour tick marks around the dial
+  const ticks = Array.from({ length: 12 }, (_, i) => {
+    const angle = (i * 30 * Math.PI) / 180;
+    const isMajor = i % 3 === 0;
+    const rOuter = 42;
+    const rInner = isMajor ? 36 : 38.5;
+    const x1 = (cx + Math.sin(angle) * rInner).toFixed(2);
+    const y1 = (cy - Math.cos(angle) * rInner).toFixed(2);
+    const x2 = (cx + Math.sin(angle) * rOuter).toFixed(2);
+    const y2 = (cy - Math.cos(angle) * rOuter).toFixed(2);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#182236" stroke-width="${isMajor ? 1.8 : 1}"/>`;
+  }).join('');
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="pw-silver" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f3f5f8"/>
+        <stop offset="50%" stop-color="#b8c0cc"/>
+        <stop offset="100%" stop-color="#69727f"/>
+      </linearGradient>
+      <linearGradient id="pw-brass" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#d4b15d"/>
+        <stop offset="100%" stop-color="#8b651f"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Pocket watch bow ring & fluted crown -->
+    <ellipse cx="60" cy="12" rx="11" ry="8.5" fill="none" stroke="url(#pw-silver)" stroke-width="3.2"/>
+    <rect x="54.5" y="18.5" width="11" height="5.5" rx="1.5" fill="url(#pw-silver)" stroke="#4d5561" stroke-width="0.9"/>
+    <rect x="56.5" y="23.5" width="7" height="3.5" fill="url(#pw-brass)" stroke="#5c4314" stroke-width="0.7"/>
+
+    <!-- Silver outer case, brass bezel & enamel dial -->
+    <circle cx="${cx}" cy="${cy}" r="52" fill="url(#pw-silver)" stroke="#434b56" stroke-width="1.5"/>
+    <circle cx="${cx}" cy="${cy}" r="47" fill="url(#pw-brass)" stroke="#5c4314" stroke-width="0.9"/>
+    <circle cx="${cx}" cy="${cy}" r="44" fill="#fbf7eb" stroke="#8b651f" stroke-width="0.8"/>
+    <circle cx="${cx}" cy="${cy}" r="34.5" fill="none" stroke="#c8b998" stroke-width="0.6"/>
+
+    <!-- Subtle State Alchemist Flamel mark on lower dial -->
+    <g opacity="0.18" transform="translate(48, 86) scale(0.38)">
+      <path d="M32 10V54M19 25H45" stroke="#91161e" stroke-width="5" stroke-linecap="round"/>
+      <path d="M12 18C18 14 26 17 32 22C38 17 46 14 52 18" stroke="#8b651f" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <path d="M24 34C24 41 40 41 40 48C40 53 26 54 24 50" stroke="#182236" stroke-width="3" stroke-linecap="round" fill="none"/>
+    </g>
+
+    ${ticks}
+
+    <!-- Classical Roman numerals at cardinal points -->
+    <text x="${cx}" y="49.5" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="6.5" font-weight="700" fill="#182236">XII</text>
+    <text x="92" y="80.3" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="6.5" font-weight="700" fill="#182236">III</text>
+    <text x="${cx}" y="110.5" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="6.5" font-weight="700" fill="#182236">VI</text>
+    <text x="28" y="80.3" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="6.5" font-weight="700" fill="#182236">IX</text>
+
+    <!-- Watch hands (rotated dynamically around 60,78) -->
+    <g id="pw-hour-hand">
+      <polygon points="58.2,78 60,52 61.8,78 60,84" fill="#182236"/>
+    </g>
+    <g id="pw-minute-hand">
+      <polygon points="58.7,78 60,41 61.3,78 60,86" fill="#182236"/>
+    </g>
+    <g id="pw-second-hand">
+      <line x1="60" y1="89" x2="60" y2="39" stroke="#91161e" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="60" cy="85" r="1.8" fill="#91161e"/>
+    </g>
+
+    <circle cx="${cx}" cy="${cy}" r="3.2" fill="url(#pw-brass)" stroke="#182236" stroke-width="0.9"/>
+  `;
 
   return {
-    time: `${hh}:${min}:${ss}`,
-    date: `${day} · ${yyyy}-${mm}-${dd} · UTC${sign}${tzH}:${tzM}`,
+    svg,
+    hourHand: svg.querySelector('#pw-hour-hand'),
+    minuteHand: svg.querySelector('#pw-minute-hand'),
+    secondHand: svg.querySelector('#pw-second-hand'),
   };
 }
 
 function mountClock() {
   const box = document.createElement('div');
   box.className = 'fixed-clock';
-  box.setAttribute('aria-label', 'Current time');
+  box.setAttribute('aria-label', 'Pocket watch clock');
 
-  const timeEl = document.createElement('div');
-  timeEl.className = 'fixed-clock-time';
+  const { svg, hourHand, minuteHand, secondHand } = createWatchSvg();
 
   const dateEl = document.createElement('div');
   dateEl.className = 'fixed-clock-date';
@@ -61,13 +124,31 @@ function mountClock() {
   });
 
   examEl.append(examLabelEl, stopBtn);
-  box.append(timeEl, dateEl, examEl);
+  box.append(svg, dateEl, examEl);
 
   const update = () => {
     const now = new Date();
-    const parts = formatParts(now);
-    timeEl.textContent = parts.time;
-    dateEl.textContent = parts.date;
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    const seconds = now.getSeconds();
+
+    const hourDeg = ((hours % 12) + minutes / 60) * 30;
+    const minDeg = (minutes + seconds / 60) * 6;
+    const secDeg = seconds * 6;
+
+    hourHand.setAttribute('transform', `rotate(${hourDeg.toFixed(2)} 60 78)`);
+    minuteHand.setAttribute('transform', `rotate(${minDeg.toFixed(2)} 60 78)`);
+    secondHand.setAttribute('transform', `rotate(${secDeg.toFixed(2)} 60 78)`);
+
+    const yyyy = now.getFullYear();
+    const mm = pad2(now.getMonth() + 1);
+    const dd = pad2(now.getDate());
+    const day = DAYS[now.getDay()];
+    const digital = `${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`;
+
+    dateEl.textContent = `${day} · ${yyyy}-${mm}-${dd}`;
+    box.title = `${day} ${yyyy}-${mm}-${dd} ${digital}`;
+    box.setAttribute('aria-label', `Current time ${digital}, ${day} ${yyyy}-${mm}-${dd}`);
 
     const timer = getActiveExamTimer();
     if (!timer) {
