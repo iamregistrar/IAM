@@ -8,7 +8,7 @@
 </head>
 <body>
   <main>
-    <nav aria-label="Primary">
+    <nav class="dash-nav" aria-label="Primary">
       <a href="./index.html">Home</a>
       &middot;
       <a href="./catalogue.html">Course Catalogue</a>
@@ -18,11 +18,11 @@
       <button id="signout-btn" type="button">Sign Out</button>
     </nav>
 
-    <header>
+    <header class="manage-header">
       <h1 id="student-name">Student</h1>
-      <p id="student-email"></p>
-      <p id="student-program"></p>
-      <p id="student-standing"></p>
+      <p id="student-email" class="dash-meta mono"></p>
+      <p id="student-program" class="dash-program"></p>
+      <p id="student-standing" class="dash-meta mono"></p>
     </header>
 
     <p id="dashboard-status" role="status" aria-live="polite"></p>
@@ -42,17 +42,32 @@
       </table>
     </section>
 
+    <section aria-labelledby="completed-heading">
+      <h2 id="completed-heading">
+        <button id="toggle-completed-btn" type="button" class="toggle-btn" aria-expanded="false">[+]</button>
+        Completed Courses (<span id="completed-count">0</span>)
+      </h2>
+      <div id="completed-panel" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th>Course Code</th>
+              <th>Course Name</th>
+              <th>Credit</th>
+              <th>Grade</th>
+            </tr>
+          </thead>
+          <tbody id="completed-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section aria-labelledby="options-heading">
       <h2 id="options-heading">Options</h2>
-      <p>
-        <button id="toggle-enroll-btn" type="button">[+] Enroll and Drop Courses</button>
+      <p class="dash-actions">
+        <a href="./manage-courses.html"><button type="button">Enroll and Drop Courses</button></a>
         <a href="./transcript.html"><button type="button">Request for Transcript (PDF)</button></a>
       </p>
-
-      <div id="enroll-panel" hidden>
-        <h3>Manage Courses</h3>
-        <ul id="manage-courses-list"></ul>
-      </div>
     </section>
   </main>
 

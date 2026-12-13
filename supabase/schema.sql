@@ -268,9 +268,16 @@ create table if not exists public.enrollments (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   course_code text not null,
+  status text not null default 'enrolled' check (status in ('enrolled', 'completed')),
+  completed_at timestamptz,
   created_at timestamptz not null default now(),
   unique (user_id, course_code)
 );
+
+alter table public.enrollments
+  add column if not exists status text not null default 'enrolled';
+alter table public.enrollments
+  add column if not exists completed_at timestamptz;
 
 alter table public.enrollments enable row level security;
 

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Registration — Institute of Analytical Machines</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <main class="manage-page">
+    <nav aria-label="Primary">
+      <a href="./dashboard.html">&larr; Back to Dashboard</a>
+      &middot;
+      <a href="./catalogue.html">Course Catalogue</a>
+      &middot;
+      <a href="./blogs.html">Student Blogs</a>
+      &middot;
+      <a href="./index.html">Home</a>
+    </nav>
+
+    <header class="manage-header">
+      <h1>Course Registration &amp; Enrollment</h1>
+      <p id="mc-student-info" class="manage-subtitle"></p>
+      <p id="mc-demo-banner" class="item-box" hidden>
+        <strong>Demo Mode (Read-Only):</strong> You can browse and filter the full registration directory below. Sign in with an approved Student ID to enroll or drop courses.
+      </p>
+    </header>
+
+    <section class="summary-grid" aria-label="Registration Summary">
+      <div class="summary-card">
+        <span class="summary-label">Enrolled Courses</span>
+        <strong class="summary-value" id="mc-enrolled-count">0</strong>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Active Credit Load</span>
+        <strong class="summary-value" id="mc-enrolled-credits">0.0</strong>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Completed Courses</span>
+        <strong class="summary-value" id="mc-completed-count">0</strong>
+      </div>
+    </section>
+
+    <p id="mc-status-msg" class="manage-status" role="status" aria-live="polite"></p>
+
+    <section aria-labelledby="current-heading">
+      <div class="section-heading-row">
+        <h2 id="current-heading">Your Courses</h2>
+        <small id="mc-schedule-note"></small>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Course Title</th>
+            <th>Department</th>
+            <th>Credits</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="mc-current-tbody"></tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="directory-heading">
+      <div class="section-heading-row">
+        <h2 id="directory-heading">Course Directory</h2>
+        <small id="mc-results-count"></small>
+      </div>
+
+      <div class="item-box manage-toolbar" role="search" aria-label="Filter Courses">
+        <div class="manage-filter-grid">
+          <div class="field">
+            <label for="mc-search">Search Code or Title</label>
+            <input id="mc-search" type="search" placeholder="e.g., MATH 201, Algorithms">
+          </div>
+          <div class="field">
+            <label for="mc-dept">Department</label>
+            <select id="mc-dept">
+              <option value="">All Departments</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mc-level">Level</label>
+            <select id="mc-level">
+              <option value="">All Levels</option>
+              <option value="100">100-Level</option>
+              <option value="200">200-Level</option>
+              <option value="300">300+ Level</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mc-status">Status</label>
+            <select id="mc-status">
+              <option value="">All Courses</option>
+              <option value="available">Not Enrolled</option>
+              <option value="enrolled">Enrolled</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+        <p class="manage-toolbar-actions">
+          <button id="mc-reset" type="button">Reset Filters</button>
+        </p>
+      </div>
+
+      <div id="mc-catalogue-sections"></div>
+    </section>
+  </main>
+
+  <script type="module" src="./js/manage-courses.js"></script>
+</body>
+</html>
+

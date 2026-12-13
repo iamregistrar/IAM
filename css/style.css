@@ -228,6 +228,142 @@ td {
   border-top: 1px solid #cccccc;
 }
 
+.manage-header {
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #000000;
+}
+
+.manage-header h1 {
+  margin-bottom: 0.25rem;
+}
+
+.manage-subtitle {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+
+@media (max-width: 600px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.summary-card {
+  border: 1px solid #000000;
+  padding: 0.65rem 0.85rem;
+  background: #ffffff;
+}
+
+.summary-label {
+  display: block;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #444444;
+  margin-bottom: 0.2rem;
+}
+
+.summary-value {
+  font-family: monospace;
+  font-size: 1.35rem;
+}
+
+.section-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.section-heading-row h2,
+.section-heading-row h3 {
+  margin: 0;
+}
+
+.manage-toolbar {
+  margin: 0.65rem 0 1rem;
+}
+
+.manage-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 0.85rem;
+}
+
+@media (max-width: 560px) {
+  .manage-filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.manage-filter-grid input,
+.manage-filter-grid select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.manage-toolbar-actions {
+  margin: 0.25rem 0 0;
+}
+
+.manage-status {
+  font-weight: 700;
+  margin: 0.5rem 0;
+}
+
+.mono {
+  font-family: monospace;
+  white-space: nowrap;
+}
+
+.status-tag {
+  display: inline-block;
+  border: 1px solid #888888;
+  padding: 0.1rem 0.4rem;
+  font-family: monospace;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.status-tag.is-enrolled {
+  border-color: #000000;
+  font-weight: 700;
+}
+
+.dept-block {
+  margin-bottom: 1.5rem;
+}
+
+.dash-nav {
+  margin-bottom: 1rem;
+}
+
+.dash-program {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+}
+
+.dash-meta {
+  margin: 0 0 0.25rem;
+  font-size: 0.9rem;
+}
+
+.dash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 @media print {
   .fixed-clock,
   .top-user-badge,

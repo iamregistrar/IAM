@@ -41,10 +41,15 @@ async function init() {
     trTbody.innerHTML = '<tr><td colspan="4">No enrolled courses.</td></tr>';
   } else {
     trTbody.innerHTML = summary.rows
-      .map(({ code, title, credit, gradeInfo }) => {
-        const gradeText = gradeInfo
-          ? `${gradeInfo.gpa.toFixed(2)} (${gradeInfo.percentage.toFixed(1)}%)`
-          : 'In Progress';
+      .map(({ code, title, credit, gradeInfo, status }) => {
+        let gradeText = 'In Progress';
+        if (status === 'completed') {
+          gradeText = gradeInfo
+            ? `${gradeInfo.gpa.toFixed(2)} (${gradeInfo.percentage.toFixed(1)}%)`
+            : 'Completed';
+        } else if (gradeInfo) {
+          gradeText = `${gradeInfo.gpa.toFixed(2)} (${gradeInfo.percentage.toFixed(1)}%) [In Progress]`;
+        }
 
         return `
           <tr>

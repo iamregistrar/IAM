@@ -1,8 +1,6 @@
 import './clock.js';
 import { escapeHtml, fetchContentText, parseCsv } from './csv.js';
 import {
-  dropCourse,
-  enrollInCourse,
   getActiveSession,
   loadStudentData,
   signOutAll,
@@ -15,95 +13,63 @@ const programEl = document.getElementById('student-program');
 const standingEl = document.getElementById('student-standing');
 const signoutBtn = document.getElementById('signout-btn');
 const statusEl = document.getElementById('dashboard-status');
-
 const enrolledTbody = document.getElementById('enrolled-tbody');
-const toggleEnrollBtn = document.getElementById('toggle-enroll-btn');
-const enrollPanel = document.getElementById('enroll-panel');
-const manageCoursesList = document.getElementById('manage-courses-list');
+
+const toggleCompletedBtn = document.getElementById('toggle-completed-btn');
+const completedCountEl = document.getElementById('completed-count');
+const completedPanel = document.getElementById('completed-panel');
+const completedTbody = document.getElementById('completed-tbody');
 
 let activeSession = null;
 let allCourses = [];
-let studentData = { enrolled: [], grades: {} };
+let studentData = { enrolled: [], completed: [], grades: {} };
+
+function renderCourseRows(rows, emptyMessage) {
+  if (rows.length === 0) {
+    return `<tr><td colspan="4">${emptyMessage}</td></tr>`;
+  }
+  return rows
+    .map(({ code, title, credit, gradeInfo }) => {
+      const gradeText = gradeInfo
+        ? `${gradeInfo.gpa.toFixed(2)} (${gradeInfo.percentage.toFixed(1)}%)`
+        : '—';
+
+      return `
+        <tr>
+          <td class="mono"><a href="./course.html?code=${encodeURIComponent(code)}">${escapeHtml(code)}</a></td>
+          <td>${escapeHtml(title)}</td>
+          <td class="mono">${escapeHtml(credit.toFixed(1))}</td>
+          <td class="mono">${escapeHtml(gradeText)}</td>
+        </tr>
+      `;
+    })
+    .join('');
+}
 
 function renderDashboard() {
-  const enrolledSet = new Set(studentData.enrolled);
   const summary = summarizeEnrollments(studentData, allCourses);
 
-  if (summary.rows.length === 0) {
-    enrolledTbody.innerHTML =
-      '<tr><td colspan="4">No enrolled courses yet. Use Enroll and Drop Courses below.</td></tr>';
-  } else {
-    enrolledTbody.innerHTML = summary.rows
-      .map(({ code, title, credit, gradeInfo }) => {
-        const gradeText = gradeInfo
-          ? `${gradeInfo.gpa.toFixed(2)} (${gradeInfo.percentage.toFixed(1)}%)`
-          : '—';
+  enrolledTbody.innerHTML = renderCourseRows(
+    summary.enrolledRows,
+    'No active enrolled courses. Use Enroll and Drop Courses below.'
+  );
 
-        return `
-          <tr>
-            <td><a href="./course.html?code=${encodeURIComponent(code)}">${escapeHtml(code)}</a></td>
-            <td>${escapeHtml(title)}</td>
-            <td>${escapeHtml(credit.toFixed(1))}</td>
-            <td>${escapeHtml(gradeText)}</td>
-          </tr>
-        `;
-      })
-      .join('');
-  }
+  completedCountEl.textContent = String(summary.completedRows.length);
+  completedTbody.innerHTML = renderCourseRows(
+    summary.completedRows,
+    'No completed courses yet.'
+  );
 
   const overallGrade =
     summary.overallGpa !== null ? summary.overallGpa.toFixed(2) : '—';
   standingEl.textContent = `Credit Acquired: ${summary.creditsAcquired.toFixed(1)}   Grade: ${overallGrade}`;
-
-  if (allCourses.length === 0) {
-    manageCoursesList.innerHTML = '<li>No courses found in courses.csv.</li>';
-  } else {
-    manageCoursesList.innerHTML = allCourses
-      .map((c) => {
-        const code = c.course_code || c.code || '';
-        const credits = c.credits || c.credit || '';
-        const isEnrolled = enrolledSet.has(code);
-        return `
-          <li>
-            <strong>${escapeHtml(code)}</strong> — ${escapeHtml(c.title)}
-            (${escapeHtml(c.department)} &middot; ${escapeHtml(credits)} Credits)
-            ${
-              isEnrolled
-                ? `<button type="button" class="drop-btn" data-code="${escapeHtml(code)}">Drop</button>`
-                : `<button type="button" class="enroll-btn" data-code="${escapeHtml(code)}">Enroll</button>`
-            }
-          </li>
-        `;
-      })
-      .join('');
-  }
 }
 
-toggleEnrollBtn.addEventListener('click', () => {
-  const isHidden = enrollPanel.hidden;
-  enrollPanel.hidden = !isHidden;
-  toggleEnrollBtn.textContent = isHidden
-    ? '[-] Enroll and Drop Courses'
-    : '[+] Enroll and Drop Courses';
-});
-
-manageCoursesList.addEventListener('click', async (event) => {
-  const enrollBtn = event.target.closest('.enroll-btn');
-  const dropBtn = event.target.closest('.drop-btn');
-  if (!enrollBtn && !dropBtn) return;
-
-  statusEl.textContent = '';
-  try {
-    if (enrollBtn) {
-      await enrollInCourse(activeSession, enrollBtn.dataset.code);
-    } else if (dropBtn) {
-      await dropCourse(activeSession, dropBtn.dataset.code);
-    }
-    studentData = await loadStudentData(activeSession);
-    renderDashboard();
-  } catch (error) {
-    statusEl.textContent = error.message;
-  }
+toggleCompletedBtn.addEventListener('click', () => {
+  const isHidden = completedPanel.hidden;
+  completedPanel.hidden = !isHidden;
+  toggleCompletedBtn.textContent = isHidden ? '[-]' : '[+]';
+  toggleCompletedBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
 });
 
 signoutBtn.addEventListener('click', async () => {

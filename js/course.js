@@ -11,6 +11,7 @@ import {
   getActiveSession,
   loadStudentData,
   saveItemGrade,
+  setCourseStatus,
   startExamTimer,
 } from './storage.js';
 
@@ -19,11 +20,12 @@ const navDashboardEl = document.getElementById('nav-dashboard');
 const titleEl = document.getElementById('course-title');
 const departmentEl = document.getElementById('course-department');
 const creditsEl = document.getElementById('course-credits');
+const enrollmentBarEl = document.getElementById('course-enrollment-bar');
 const statusEl = document.getElementById('course-status');
 const sectionsEl = document.getElementById('course-sections');
 
 let activeSession = null;
-let studentData = { enrolled: [], grades: {} };
+let studentData = { enrolled: [], completed: [], statuses: {}, grades: {} };
 let currentCourseCode = '';
 let currentCourseFolder = '';
 let currentRows = [];
@@ -342,6 +344,47 @@ sectionsEl.addEventListener('submit', async (event) => {
   }
 });
 
+function renderEnrollmentBar() {
+  if (!enrollmentBarEl || !activeSession || !currentCourseCode) return;
+  const st = studentData.statuses?.[currentCourseCode];
+  if (!st) {
+    enrollmentBarEl.hidden = true;
+    return;
+  }
+
+  enrollmentBarEl.hidden = false;
+  const isCompleted = st === 'completed';
+  const badge = `<span class="status-tag ${isCompleted ? 'is-enrolled' : ''}">${isCompleted ? 'Completed' : 'Enrolled'}</span>`;
+  const btn =
+    activeSession.mode === 'demo'
+      ? ''
+      : isCompleted
+        ? ' <button type="button" id="toggle-course-complete-btn" data-next="enrolled">Reopen Course</button>'
+        : ' <button type="button" id="toggle-course-complete-btn" data-next="completed">Mark Completed</button>';
+
+  enrollmentBarEl.innerHTML = badge + btn;
+}
+
+enrollmentBarEl?.addEventListener('click', async (event) => {
+  const btn = event.target.closest('#toggle-course-complete-btn');
+  if (!btn) return;
+  const nextStatus = btn.dataset.next;
+  btn.disabled = true;
+  statusEl.textContent = '';
+  try {
+    await setCourseStatus(activeSession, currentCourseCode, nextStatus);
+    studentData = await loadStudentData(activeSession);
+    renderEnrollmentBar();
+    statusEl.textContent =
+      nextStatus === 'completed'
+        ? `Marked ${currentCourseCode} as completed.`
+        : `Moved ${currentCourseCode} back to enrolled.`;
+  } catch (error) {
+    statusEl.textContent = error.message;
+    btn.disabled = false;
+  }
+});
+
 async function loadCoursePage() {
   activeSession = await getActiveSession();
   if (activeSession) {
@@ -407,6 +450,7 @@ async function loadCoursePage() {
     currentRows = parseCsv(structureResult);
   }
 
+  renderEnrollmentBar();
   renderCourseSections();
 }
 

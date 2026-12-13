@@ -11,10 +11,19 @@ const EXAM_TIMER_KEY = 'iam_active_exam';
 // Read-only sample data for Demo Mode
 const DEMO_SEED = {
   enrolled: ['CS 201', 'MATH 102'],
+  completed: ['CS 101'],
+  statuses: {
+    'CS 201': 'enrolled',
+    'MATH 102': 'enrolled',
+    'CS 101': 'completed',
+  },
   grades: {
     'CS 201': {
       'Exam:1': { obtained: 22, max: 25 },
       'Assignment:1': { obtained: 90, max: 100 },
+    },
+    'CS 101': {
+      'Exam:1': { obtained: 92, max: 100 },
     },
   },
 };
@@ -76,7 +85,7 @@ export async function loadStudentData(session) {
   const [enrollRes, gradesRes] = await Promise.all([
     client
       .from('enrollments')
-      .select('course_code')
+      .select('course_code, status')
       .eq('user_id', session.userId)
       .order('created_at', { ascending: true }),
     client
@@ -99,8 +108,23 @@ export async function loadStudentData(session) {
     };
   }
 
+  const enrolled = [];
+  const completed = [];
+  const statuses = {};
+  for (const row of enrollRes.data || []) {
+    const status = row.status === 'completed' ? 'completed' : 'enrolled';
+    statuses[row.course_code] = status;
+    if (status === 'completed') {
+      completed.push(row.course_code);
+    } else {
+      enrolled.push(row.course_code);
+    }
+  }
+
   return {
-    enrolled: (enrollRes.data || []).map((r) => r.course_code),
+    enrolled,
+    completed,
+    statuses,
     grades,
   };
 }
@@ -113,7 +137,25 @@ export async function enrollInCourse(session, courseCode) {
   const { error } = await client.from('enrollments').insert({
     user_id: session.userId,
     course_code: courseCode,
+    status: 'enrolled',
   });
+  if (error) throw error;
+}
+
+export async function setCourseStatus(session, courseCode, status) {
+  if (!session || session.mode === 'demo') {
+    throw new Error('Demo mode is read-only. Sign in with a Student ID to update course status.');
+  }
+  const nextStatus = status === 'completed' ? 'completed' : 'enrolled';
+  const client = getSupabaseClient();
+  const { error } = await client
+    .from('enrollments')
+    .update({
+      status: nextStatus,
+      completed_at: nextStatus === 'completed' ? new Date().toISOString() : null,
+    })
+    .eq('user_id', session.userId)
+    .eq('course_code', courseCode);
   if (error) throw error;
 }
 
@@ -192,29 +234,43 @@ export function computeCourseGrade(gradesMap, courseCode) {
 }
 
 export function summarizeEnrollments(studentData, allCourses) {
+  let creditsEnrolled = 0;
   let creditsAcquired = 0;
   let weightedGpa = 0;
   let gradedCredits = 0;
 
-  const rows = (studentData.enrolled || []).map((code) => {
+  const buildRow = (code, status) => {
     const info = allCourses.find((c) => (c.course_code || c.code) === code);
     const title = info ? info.title : code;
+    const department = info ? info.department || 'General' : 'General';
     const credit = info ? Number(info.credits || info.credit || 0) : 0;
     const gradeInfo = computeCourseGrade(studentData.grades, code);
+    return { code, title, department, credit, gradeInfo, status };
+  };
 
-    if (gradeInfo) {
-      gradedCredits += credit;
-      weightedGpa += credit * gradeInfo.gpa;
-      if (gradeInfo.gpa > 0) {
-        creditsAcquired += credit;
+  const enrolledRows = (studentData.enrolled || []).map((code) => {
+    const row = buildRow(code, 'enrolled');
+    creditsEnrolled += row.credit;
+    return row;
+  });
+
+  const completedRows = (studentData.completed || []).map((code) => {
+    const row = buildRow(code, 'completed');
+    if (row.gradeInfo) {
+      gradedCredits += row.credit;
+      weightedGpa += row.credit * row.gradeInfo.gpa;
+      if (row.gradeInfo.gpa > 0) {
+        creditsAcquired += row.credit;
       }
     }
-
-    return { code, title, credit, gradeInfo };
+    return row;
   });
 
   return {
-    rows,
+    enrolledRows,
+    completedRows,
+    rows: [...enrolledRows, ...completedRows],
+    creditsEnrolled,
     creditsAcquired,
     overallGpa: gradedCredits > 0 ? weightedGpa / gradedCredits : null,
   };
