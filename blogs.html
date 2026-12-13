@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Blogs — Institute of Analytical Machines</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Student Blogs</h1>
+      <p>Institute of Analytical Machines</p>
+    </header>
+
+    <nav aria-label="Primary">
+      <a href="./index.html">&larr; Home</a>
+      &middot;
+      <a href="./catalogue.html">Course Catalogue</a>
+      <span id="nav-dashboard-wrap" hidden>
+        &middot;
+        <a id="nav-dashboard" href="./dashboard.html">Dashboard</a>
+      </span>
+    </nav>
+
+    <section class="blog-controls" aria-label="Blog Actions">
+      <p id="blog-writer-bar">
+        <button id="toggle-composer-btn" type="button" hidden>[+] Write Blog Post</button>
+        <small id="blog-public-note">Public reading view &middot; <a href="./index.html">Sign in</a> as an approved student to write posts.</small>
+      </p>
+      <div class="blog-filter-row">
+        <input id="blog-search" type="search" placeholder="Search posts by title, text, or author...">
+        <label id="blog-mine-wrap" class="blog-mine-toggle" hidden>
+          <input id="blog-filter-mine" type="checkbox">
+          My posts only
+        </label>
+      </div>
+    </section>
+
+    <section id="blog-composer-panel" class="item-box" hidden aria-labelledby="composer-heading">
+      <h2 id="composer-heading">New Blog Post</h2>
+      <p id="composer-auth-note" hidden></p>
+
+      <form id="blog-form">
+        <div class="field">
+          <label for="blog-title">Title</label>
+          <input id="blog-title" type="text" maxlength="160" required>
+        </div>
+
+        <div class="field">
+          <label for="blog-body">Content</label>
+          <textarea id="blog-body" rows="7" required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="blog-images">Pictures (optional, up to 4 images)</label>
+          <input id="blog-images" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+        </div>
+
+        <div id="blog-image-previews" class="blog-preview-grid"></div>
+
+        <p>
+          <button id="blog-submit" type="submit">Publish Post</button>
+          <button id="blog-cancel-edit" type="button" hidden>Cancel Edit</button>
+        </p>
+      </form>
+    </section>
+
+    <p id="blogs-status" role="status" aria-live="polite"></p>
+    <div id="blogs-list"></div>
+  </main>
+
+  <script type="module" src="./js/blogs.js"></script>
+</body>
+</html>
+

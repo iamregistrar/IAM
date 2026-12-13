@@ -302,3 +302,130 @@ create policy "Students manage own item grades"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+-- 7. Student Blogs & Picture Storage
+create table if not exists public.blog_posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  author_name text not null default '',
+  author_student_id text not null default '',
+  title text not null check (char_length(trim(title)) > 0),
+  body text not null check (char_length(trim(body)) > 0),
+  image_paths jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.blog_posts enable row level security;
+
+create or replace function public.set_blog_post_author()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_profile public.profiles%rowtype;
+begin
+  select * into v_profile
+  from public.profiles
+  where id = auth.uid();
+
+  if not found or (not v_profile.approved and v_profile.role <> 'admin') then
+    raise exception 'Only approved students or admins can publish blog posts.';
+  end if;
+
+  new.user_id := auth.uid();
+  new.author_name := coalesce(nullif(trim(v_profile.full_name), ''), v_profile.student_id, 'Student');
+  new.author_student_id := coalesce(v_profile.student_id, '');
+  return new;
+end;
+$$;
+
+drop trigger if exists on_blog_post_insert on public.blog_posts;
+create trigger on_blog_post_insert
+  before insert on public.blog_posts
+  for each row execute procedure public.set_blog_post_author();
+
+drop policy if exists "Anyone can read blog posts" on public.blog_posts;
+create policy "Anyone can read blog posts"
+  on public.blog_posts
+  for select
+  to anon, authenticated
+  using (true);
+
+grant select on public.blog_posts to anon, authenticated;
+grant insert, update, delete on public.blog_posts to authenticated;
+
+drop policy if exists "Approved users can create blog posts" on public.blog_posts;
+create policy "Approved users can create blog posts"
+  on public.blog_posts
+  for insert
+  with check (
+    auth.uid() = user_id
+    and exists (
+      select 1 from public.profiles p
+      where p.id = auth.uid() and (p.approved = true or p.role = 'admin')
+    )
+  );
+
+drop policy if exists "Authors can update own blog posts" on public.blog_posts;
+create policy "Authors can update own blog posts"
+  on public.blog_posts
+  for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Authors or admins can delete blog posts" on public.blog_posts;
+create policy "Authors or admins can delete blog posts"
+  on public.blog_posts
+  for delete
+  using (auth.uid() = user_id or public.is_admin());
+
+-- Storage bucket for blog pictures (5 MB limit, image MIME types only)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'blog-images',
+  'blog-images',
+  true,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+)
+on conflict (id) do update
+set public = excluded.public,
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "Public read access for blog images" on storage.objects;
+create policy "Public read access for blog images"
+  on storage.objects
+  for select
+  to anon, authenticated
+  using (bucket_id = 'blog-images');
+
+drop policy if exists "Approved users upload own blog images" on storage.objects;
+create policy "Approved users upload own blog images"
+  on storage.objects
+  for insert
+  to authenticated
+  with check (
+    bucket_id = 'blog-images'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and exists (
+      select 1 from public.profiles p
+      where p.id = auth.uid() and (p.approved = true or p.role = 'admin')
+    )
+  );
+
+drop policy if exists "Owners or admins delete blog images" on storage.objects;
+create policy "Owners or admins delete blog images"
+  on storage.objects
+  for delete
+  to authenticated
+  using (
+    bucket_id = 'blog-images'
+    and (
+      (storage.foldername(name))[1] = auth.uid()::text
+      or public.is_admin()
+    )
+  );
+

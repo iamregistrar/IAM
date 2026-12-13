@@ -1,6 +1,6 @@
 # IAM Supabase Setup
 
-1. Create a project in [Supabase](https://supabase.com) and run [`supabase/schema.sql`](supabase/schema.sql) in the **SQL Editor**.
+1. Create a project in [Supabase](https://supabase.com) and run [`supabase/schema.sql`](supabase/schema.sql) in the **SQL Editor**. (This also creates the `blog_posts` table and `blog-images` Storage bucket for student blogs and picture uploads.)
 2. In **Authentication → Providers → Email**, turn **OFF** **Confirm email** so students can register on `register.html` and log in immediately once approved (and to avoid Supabase's 2 emails/hour free SMTP limit).
 3. Copy your **Project URL** (e.g. `https://<ref>.supabase.co`, without `/rest/v1/`) and **Anon / Publishable Key** into `js/config.js`:
    ```js
