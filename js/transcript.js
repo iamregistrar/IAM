@@ -1,3 +1,4 @@
+import './user-badge.js';
 import { escapeHtml, fetchContentText, parseCsv } from './csv.js';
 import { getActiveSession, loadStudentData, summarizeEnrollments } from './storage.js';
 

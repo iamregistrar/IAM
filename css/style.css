@@ -74,6 +74,31 @@ td {
   line-height: 1.25;
 }
 
+.top-user-badge {
+  position: fixed;
+  top: 0.75rem;
+  right: 1rem;
+  padding: 0.25rem 0.55rem;
+  background: #ffffff;
+  border: 1px solid #000000;
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: #000000;
+  text-decoration: none;
+  z-index: 50;
+}
+
+.top-user-badge:hover {
+  background: #f0f0f0;
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  body.has-top-user-badge {
+    padding-top: 2.25rem;
+  }
+}
+
 .fixed-clock-time {
   font-size: 1.45rem;
   font-weight: 700;
@@ -103,6 +128,7 @@ td {
 
 @media print {
   .fixed-clock,
+  .top-user-badge,
   .no-print {
     display: none !important;
   }

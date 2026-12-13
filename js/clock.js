@@ -1,3 +1,4 @@
+import './user-badge.js';
 import { getActiveExamTimer, stopExamTimer } from './storage.js';
 
 const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
