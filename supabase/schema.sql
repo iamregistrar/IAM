@@ -41,13 +41,17 @@ create table if not exists public.applications (
   user_id uuid unique references auth.users (id) on delete cascade,
   full_name text not null,
   email text not null,
-  program_code text not null check (program_code in ('01', '10')),
+  program_code text not null check (program_code in ('00', '01', '10')),
   program text not null,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   generated_student_id text unique,
   created_at timestamptz not null default now(),
   reviewed_at timestamptz
 );
+
+alter table public.applications drop constraint if exists applications_program_code_check;
+alter table public.applications
+  add constraint applications_program_code_check check (program_code in ('00', '01', '10'));
 
 alter table public.applications enable row level security;
 
@@ -85,6 +89,7 @@ declare
 begin
   v_program_code := coalesce(new.raw_user_meta_data ->> 'program_code', '');
   v_program := case v_program_code
+    when '00' then 'High School'
     when '01' then 'Bachelor of Science in Analytical Machines'
     when '10' then 'Bachelor of Science in Computer Science'
     else coalesce(new.raw_user_meta_data ->> 'program', '')
@@ -110,7 +115,7 @@ begin
   )
   on conflict (id) do nothing;
 
-  if v_role = 'student' and v_student_id is null and v_program_code in ('01', '10') then
+  if v_role = 'student' and v_student_id is null and v_program_code in ('00', '01', '10') then
     insert into public.applications (user_id, full_name, email, program_code, program, status)
     values (
       new.id,
@@ -177,6 +182,7 @@ $$;
 grant execute on function public.check_application_status(text) to anon, authenticated;
 
 -- Generates YYPPRRR Student ID:
+--   2600001 = 2026, 00 (High School), roll 001
 --   2601001 = 2026, 01 (BSc in Analytical Machines), roll 001
 --   2610001 = 2026, 10 (BSc in Computer Science), roll 001
 create or replace function public.approve_application(p_app_id uuid)

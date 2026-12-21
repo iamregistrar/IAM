@@ -364,6 +364,23 @@ td {
   gap: 0.5rem;
 }
 
+.cat-dept-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.cat-jump-link {
+  text-decoration: none;
+  color: #000000;
+}
+
+.cat-jump-link:hover {
+  border-color: #000000;
+  text-decoration: underline;
+}
+
 @media print {
   .fixed-clock,
   .top-user-badge,

@@ -8,22 +8,75 @@
 </head>
 <body>
   <main>
-    <header>
-      <h1>Course Catalogue</h1>
-      <p>Institute of Analytical Machines</p>
-    </header>
-
-    <nav aria-label="Primary">
+    <nav class="dash-nav" aria-label="Primary">
       <a href="./index.html">&larr; Home</a>
       &middot;
       <a href="./blogs.html">Student Blogs</a>
+      <span id="cat-auth-nav" hidden>
+        &middot;
+        <a href="./dashboard.html">Dashboard</a>
+        &middot;
+        <a href="./manage-courses.html">Manage Courses</a>
+      </span>
     </nav>
 
-    <p id="catalogue-status" role="status" aria-live="polite"></p>
+    <header class="manage-header">
+      <h1>Course Catalogue</h1>
+      <p class="manage-subtitle">Institute of Analytical Machines &mdash; Complete Academic Curriculum</p>
+    </header>
+
+    <section class="summary-grid" aria-label="Catalogue Summary">
+      <div class="summary-card">
+        <span class="summary-label">Courses Offered</span>
+        <strong class="summary-value" id="cat-total-courses">—</strong>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Departments</span>
+        <strong class="summary-value" id="cat-total-depts">—</strong>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Total Credits</span>
+        <strong class="summary-value" id="cat-total-credits">—</strong>
+      </div>
+    </section>
+
+    <div class="item-box manage-toolbar" role="search" aria-label="Filter Courses">
+      <div class="manage-filter-grid">
+        <div class="field">
+          <label for="cat-search">Search Code or Title</label>
+          <input id="cat-search" type="search" placeholder="e.g., CS 201, Calculus, Algorithms">
+        </div>
+        <div class="field">
+          <label for="cat-dept">Department</label>
+          <select id="cat-dept">
+            <option value="">All Departments</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cat-level">Course Level</label>
+          <select id="cat-level">
+            <option value="">All Levels</option>
+            <option value="100">100-Level (Introductory)</option>
+            <option value="200">200-Level (Intermediate)</option>
+            <option value="300">300+ Level (Advanced)</option>
+          </select>
+        </div>
+        <div class="field" style="display:flex; align-items:flex-end;">
+          <button id="cat-reset" type="button">Reset Filters</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="cat-dept-pills" class="cat-dept-pills" aria-label="Jump to Department"></div>
+
+    <div class="section-heading-row" style="margin-top:0.5rem;">
+      <small id="cat-results-count"></small>
+    </div>
+
+    <p id="catalogue-status" class="manage-status" role="status" aria-live="polite"></p>
     <div id="catalogue-sections"></div>
   </main>
 
   <script type="module" src="./js/catalogue.js"></script>
 </body>
 </html>
-
