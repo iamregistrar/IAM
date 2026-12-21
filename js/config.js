@@ -14,6 +14,7 @@ export const SUPABASE_URL = 'https://sevtqxjvflrihiqsxqjv.supabase.co';
 export const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNldnRxeGp2ZmxyaWhpcXN4cWp2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMDY5OTgsImV4cCI6MjExMjY4Mjk5OH0.qAAf79j_Yy1T7DZ5Qv3l7J27Nxumobo7196Y5HlFl84';
 
 export const PROGRAMS = {
+  '00': 'High School',
   '01': 'Bachelor of Science in Analytical Machines',
   '10': 'Bachelor of Science in Computer Science',
 };
